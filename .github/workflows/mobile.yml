@@ -38,10 +38,12 @@ name: mobile
 # job the gate skips reports under its unexpanded template name, so the
 # ruleset's required checks (`ios deterministic`, `ios agentic`, and the two
 # android ones) would never arrive and the pull request would wait forever.
+#
+# Plataformas: los jobs de iOS solo corren al hacer merge (push) a la rama ios y
+# los de Android a la rama android (también por workflow_dispatch sobre esas ramas).
 on:
-  pull_request:
   push:
-    branches: [main]
+    branches: [ios, android]
   workflow_dispatch:
 
 env:
@@ -76,6 +78,7 @@ jobs:
   # running: a manual dispatch runs the suites, and so does a run whose
   # detection failed.
   changes:
+    if: github.ref_name == 'ios' || github.ref_name == 'android'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 5
     outputs:
@@ -97,7 +100,7 @@ jobs:
   ios-deterministic:
     name: ios deterministic
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.mobile == 'true') }}
+    if: ${{ !cancelled() && github.ref_name == 'ios' && (needs.changes.result != 'success' || needs.changes.outputs.mobile == 'true') }}
     runs-on: blacksmith-6vcpu-macos-26
     timeout-minutes: 60
     env:
@@ -230,7 +233,7 @@ jobs:
   ios-agentic:
     name: ios agentic
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.mobile == 'true') }}
+    if: ${{ !cancelled() && github.ref_name == 'ios' && (needs.changes.result != 'success' || needs.changes.outputs.mobile == 'true') }}
     runs-on: blacksmith-6vcpu-macos-26
     timeout-minutes: 60
     env:
@@ -245,7 +248,7 @@ jobs:
   android-deterministic:
     name: android deterministic
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.mobile == 'true') }}
+    if: ${{ !cancelled() && github.ref_name == 'android' && (needs.changes.result != 'success' || needs.changes.outputs.mobile == 'true') }}
     # x64 Blacksmith runners expose KVM, which the emulator needs.
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 60
@@ -343,7 +346,7 @@ jobs:
   android-agentic:
     name: android agentic
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.mobile == 'true') }}
+    if: ${{ !cancelled() && github.ref_name == 'android' && (needs.changes.result != 'success' || needs.changes.outputs.mobile == 'true') }}
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 60
     env:

@@ -3,6 +3,14 @@ name: release
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'LICENSE*'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '**/*.png'
+      - '**/*.jpg'
+      - '**/*.svg'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
